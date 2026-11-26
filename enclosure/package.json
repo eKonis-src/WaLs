@@ -1,0 +1,10 @@
+{
+  "name": "wals-enclosure",
+  "private": true,
+  "type": "module",
+  "description": "Parametric 3D-printable stand for the WaLs ESP32 room sensor",
+  "scripts": { "build": "node build.js" },
+  "dependencies": {
+    "@jscad/modeling": "^2.12.0"
+  }
+}

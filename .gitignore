@@ -1,0 +1,8 @@
+node_modules/
+enclosure/node_modules/
+data/*
+!data/.keep
+config.json
+.claude/
+.DS_Store
+*.log

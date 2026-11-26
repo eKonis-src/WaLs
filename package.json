@@ -1,0 +1,16 @@
+{
+  "name": "wals",
+  "version": "1.0.0",
+  "description": "Raspberry Pi kiosk: weather (Open-Meteo) + Philips Hue controls, glass UI",
+  "type": "module",
+  "main": "server.js",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>WaLs</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/atmos.css" />
+</head>
+<body data-sky="clear-day" data-theme="glass">
+  <div class="sky" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <main class="layout" id="glassView">
+    <!-- ================= WEATHER ================= -->
+    <section class="glass weather" id="weather">
+      <header class="w-head">
+        <div>
+          <div class="clock" id="clock">--:--</div>
+          <div class="date" id="date"></div>
+        </div>
+        <div class="place">
+          <div class="place-top">
+            <button class="theme-btn" data-bright aria-label="Screen brightness"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
+            <button class="theme-btn" data-theme-picker aria-label="Change theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7.3" r="1.3" fill="currentColor"/><circle cx="15" cy="7.8" r="1.3" fill="currentColor"/></svg></button>
+            <div class="place-name" id="place">—</div>
+          </div>
+          <div class="updated" id="updated">Connecting…</div>
+          <div class="indoor" id="indoor" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h13V9.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="in-temp" id="inTemp">--°</span>
+            <span class="in-sep"></span>
+            <span class="in-hum" id="inHum">--%</span>
+            <span class="in-offline" id="inOffline">Sensor offline</span>
+          </div>
+          <div class="dark-warn" id="darkWarn" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+            <span>Room too dark for your eyes</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="now">
+        <div class="now-icon" id="nowIcon"></div>
+        <div class="now-main">
+          <div class="now-day" id="nowDay" hidden></div>
+          <div class="now-temp"><span id="nowTemp">--</span><span class="deg">°</span></div>
+          <div class="now-cond" id="nowCond"></div>
+        </div>
+        <ul class="now-stats">
+          <li><span class="k" id="k1">Feels like</span><span class="v" id="feels">--</span></li>
+          <li><span class="k" id="k2">Humidity</span><span class="v" id="humidity">--</span></li>
+          <li><span class="k" id="k3">Wind</span><span class="v" id="wind">--</span></li>
+          <li><span class="k" id="k4">High / Low</span><span class="v" id="hilo">--</span></li>
+        </ul>
+      </div>
+
+      <div class="glass inset hourly">
+        <div class="section-title" id="chartTitle">Next 24 hours</div>
+        <div class="chart" id="chart"></div>
+      </div>
+
+      <div class="daily" id="daily"></div>
+    </section>
+
+    <!-- ================= LIGHTS ================= -->
+    <section class="glass lights" id="lights">
+      <header class="l-head">
+        <div class="section-title big">Lights</div>
+        <button class="pill" id="allOff" hidden>All off</button>
+      </header>
+      <div class="l-body" id="lightsBody">
+        <div class="empty">Connecting to Hue…</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= ATMOS THEME ================= -->
+  <div class="atmos" id="atmosView">
+    <canvas class="a-bg" id="aBg" aria-hidden="true"></canvas>
+    <aside class="a-side">
+      <div class="a-loc">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span id="aPlace">—</span>
+      </div>
+      <div class="a-day" id="aDay"></div>
+      <div class="a-temp"><span id="aTemp">--°</span><span class="a-range" id="aRange"></span></div>
+      <div class="a-meta"><span id="aHum"></span><span id="aWind"></span></div>
+
+      <section class="a-block a-indoor" id="aIndoor" hidden>
+        <div class="a-h">Indoor</div>
+        <div class="a-indoor-row">
+          <span class="a-in-temp" id="aInTemp">--°</span>
+          <span class="a-in-hum" id="aInHum">--%</span>
+          <span class="a-in-lux" id="aInLux"></span>
+        </div>
+        <div class="a-note" id="aInNote"></div>
+      </section>
+
+      <section class="a-block a-stats">
+        <div class="a-h">Next 24 hours</div>
+        <div class="a-mini" id="aMini"></div>
+      </section>
+
+      <div class="a-alert" id="aAlert" hidden>
+        <span class="a-alert-icon">!</span>
+        <span id="aAlertText"></span>
+      </div>
+
+      <section class="a-block a-sun">
+        <div class="a-h">Daylight</div>
+        <div class="a-note" id="aSun"></div>
+      </section>
+    </aside>
+
+    <main class="a-main">
+      <header class="a-top">
+        <div class="a-brand">Wa<span>Ls</span></div>
+        <div class="a-top-right">
+          <div class="a-clock" id="aClock" data-hold-menu>--:--</div>
+          <button class="a-icon-btn" data-bright aria-label="Screen brightness"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
+          <button class="a-icon-btn" data-theme-picker aria-label="Change theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7.3" r="1.3" fill="currentColor"/><circle cx="15" cy="7.8" r="1.3" fill="currentColor"/></svg></button>
+        </div>
+      </header>
+
+      <h1 class="a-headline" id="aHeadline"></h1>
+      <div class="a-when"><span class="a-when-icon" id="aWhenIcon"></span><span id="aWhen"></span></div>
+      <div class="a-now">
+        <div class="a-big" id="aBig">--°</div>
+        <p class="a-desc" id="aDesc"></p>
+      </div>
+      <button class="a-btn" id="aLightsBtn">Lights <span id="aLightsCount"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="a-bottom">
+        <div class="a-days" id="aDays"></div>
+        <svg class="a-wave" id="aWave" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+      <button class="a-edge" id="aEdge" aria-label="Open lights">
+        <svg viewBox="0 0 24 48" aria-hidden="true"><path d="M6 6l12 18L6 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </main>
+
+    <div class="a-drawer" id="aDrawer" hidden>
+      <div class="a-scrim" data-close-drawer></div>
+      <div class="a-panel" id="aPanel">
+        <button class="a-close" data-close-drawer aria-label="Close lights">×</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- screen brightness -->
+  <div class="tpick" id="bright" hidden>
+    <div class="tpick-card bright-card" role="dialog" aria-label="Screen brightness">
+      <div class="bright-top">
+        <div class="tpick-title">Screen brightness</div>
+        <span class="bright-val" id="brightVal">--%</span>
+      </div>
+      <div class="bright-row">
+        <span class="bright-ico small"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></span>
+        <input type="range" min="5" max="100" step="1" id="brightSlider" class="bright-slider" aria-label="Brightness" />
+        <span class="bright-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></span>
+      </div>
+      <div class="bright-bottom">
+        <button class="bright-auto" id="brightAuto" aria-pressed="false">Auto</button>
+        <span class="bright-note" id="brightNote"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- theme picker -->
+  <div class="tpick" id="tpick" hidden>
+    <div class="tpick-card" role="dialog" aria-label="Theme">
+      <div class="tpick-title">Theme</div>
+      <div class="tpick-opts">
+        <button data-set-theme="glass"><span class="tp-swatch glass"></span>Glass</button>
+        <button data-set-theme="atmos"><span class="tp-swatch atmos"></span>Atmos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- hidden kiosk menu: hold the clock for 5 s, or press Ctrl+Alt+Q -->
+  <div class="kmenu" id="kmenu" hidden>
+    <div class="glass kmenu-card" role="dialog" aria-modal="true" aria-labelledby="kmTitle">
+      <div class="kmenu-title" id="kmTitle">Kiosk</div>
+      <div class="kmenu-text" id="kmText">Leave the kiosk until the next reboot, or restart it.</div>
+      <div class="kmenu-themes"><span>Theme</span>
+        <button class="pill" data-set-theme="glass">Glass</button>
+        <button class="pill" data-set-theme="atmos">Atmos</button>
+      </div>
+      <div class="kmenu-actions">
+        <button class="pill" data-km="cancel">Cancel</button>
+        <button class="pill" data-km="restart">Restart kiosk</button>
+        <button class="pill danger" data-km="exit">Exit kiosk</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <div class="dim" id="dim" aria-hidden="true"></div>
+  <!-- while the screen is off (touch sensor / button), swallow taps on the dark screen -->
+  <div class="off-guard" id="offGuard" hidden></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/icons.js"></script>
+  <script src="/atmos.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

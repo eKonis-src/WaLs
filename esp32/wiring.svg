@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" width="900" height="680" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .pin { font-size: 12px; fill: #e2e8f0; }
+    .pin.used { fill: #ffffff; font-weight: 700; }
+    .lbl { font-size: 13px; fill: #0f172a; font-weight: 600; }
+    .note { font-size: 12px; fill: #475569; }
+    .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+    .w { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    .v33 { stroke: #e5484d; } .vio { stroke: #f43f8e; } .gnd { stroke: #1f2937; } .gnd2 { stroke: #64748b; }
+    .scl { stroke: #f5a524; } .sda { stroke: #3b82f6; } .dat { stroke: #22a06b; }
+  </style>
+  <rect width="900" height="680" fill="#f8fafc"/>
+  <text x="30" y="34" class="title">WaLs room sensor — wiring</text>
+  <text x="30" y="54" class="note">ESP32 DevKit V1 (30-pin) · DHT22 / AM2302 · BH1750FVI — each sensor has its own power and ground pins</text>
+
+  <!-- ===== ESP32 board ===== -->
+  <rect x="70" y="92" width="200" height="440" rx="14" fill="#1e3a5f"/>
+  <rect x="114" y="170" width="64" height="120" rx="6" fill="#cbd5e1"/>
+  <text x="146" y="225" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">ESP32</text>
+  <text x="146" y="242" text-anchor="middle" font-size="9" fill="#334155">WROOM-32</text>
+  <rect x="140" y="520" width="60" height="24" rx="4" fill="#94a3b8"/>
+  <text x="170" y="560" text-anchor="middle" class="note">USB</text>
+
+  <!-- left header (top to bottom): EN VP VN D34 D35 D32 D33 D25 D26 D27 D14 D12 D13 GND VIN -->
+  <g text-anchor="start">
+    <text x="82" y="114" class="pin">EN</text>
+    <text x="82" y="140" class="pin">VP</text>
+    <text x="82" y="166" class="pin">VN</text>
+    <text x="82" y="192" class="pin">D34</text>
+    <text x="82" y="218" class="pin">D35</text>
+    <text x="82" y="244" class="pin">D32</text>
+    <text x="82" y="270" class="pin">D33</text>
+    <text x="82" y="296" class="pin">D25</text>
+    <text x="82" y="322" class="pin">D26</text>
+    <text x="82" y="348" class="pin">D27</text>
+    <text x="82" y="374" class="pin">D14</text>
+    <text x="82" y="400" class="pin">D12</text>
+    <text x="82" y="426" class="pin">D13</text>
+    <text x="82" y="452" class="pin used">GND</text>
+    <text x="82" y="478" class="pin">VIN</text>
+  </g>
+  <g fill="#94a3b8"><circle cx="70" cy="110" r="4"/><circle cx="70" cy="136" r="4"/><circle cx="70" cy="162" r="4"/><circle cx="70" cy="188" r="4"/><circle cx="70" cy="214" r="4"/><circle cx="70" cy="240" r="4"/><circle cx="70" cy="266" r="4"/><circle cx="70" cy="292" r="4"/><circle cx="70" cy="318" r="4"/><circle cx="70" cy="344" r="4"/><circle cx="70" cy="370" r="4"/><circle cx="70" cy="396" r="4"/><circle cx="70" cy="422" r="4"/><circle cx="70" cy="474" r="4"/></g>
+
+  <!-- right header (top to bottom) -->
+  <g text-anchor="end">
+    <text x="258" y="114" class="pin used">D23 · BH VCC</text>
+    <text x="258" y="140" class="pin used">D22 · SCL</text>
+    <text x="258" y="166" class="pin">TX0</text>
+    <text x="258" y="192" class="pin">RX0</text>
+    <text x="258" y="218" class="pin used">D21 · SDA</text>
+    <text x="258" y="244" class="pin">D19</text>
+    <text x="258" y="270" class="pin">D18</text>
+    <text x="258" y="296" class="pin">D5</text>
+    <text x="258" y="322" class="pin">TX2</text>
+    <text x="258" y="348" class="pin">RX2</text>
+    <text x="258" y="374" class="pin used">D4 · DATA</text>
+    <text x="258" y="400" class="pin">D2</text>
+    <text x="258" y="426" class="pin">D15</text>
+    <text x="258" y="452" class="pin used">GND</text>
+    <text x="258" y="478" class="pin used">3V3</text>
+  </g>
+  <g fill="#94a3b8"><circle cx="270" cy="162" r="4"/><circle cx="270" cy="188" r="4"/><circle cx="270" cy="240" r="4"/><circle cx="270" cy="266" r="4"/><circle cx="270" cy="292" r="4"/><circle cx="270" cy="318" r="4"/><circle cx="270" cy="344" r="4"/><circle cx="270" cy="396" r="4"/><circle cx="270" cy="422" r="4"/></g>
+
+  <!-- ===== BH1750 (powered by GPIO23, ground on the LEFT GND pin) ===== -->
+  <rect x="600" y="80" width="230" height="160" rx="12" fill="#5b21b6"/>
+  <rect x="750" y="140" width="40" height="40" rx="4" fill="#ddd6fe"/>
+  <text x="815" y="104" text-anchor="end" font-size="15" font-weight="700" fill="#fff">BH1750FVI</text>
+  <g class="pin">
+    <text x="614" y="114">VCC</text><text x="614" y="140">GND</text><text x="614" y="166">SCL</text><text x="614" y="192">SDA</text><text x="614" y="218">ADDR</text>
+  </g>
+  <text x="656" y="218" font-size="11" fill="#ddd6fe">leave unconnected (0x23)</text>
+
+  <!-- GND: left GND pin, around the left edge and over the top of the board -->
+  <path class="w gnd2" d="M70,448 H42 V74 H560 V136 H600"/>
+  <!-- VCC from GPIO23 (hops over the GND wire) -->
+  <path class="w vio" d="M270,110 H554 a6,6 0 0 1 12,0 H600"/>
+  <path class="w scl" d="M270,136 H500 V162 H600"/>
+  <path class="w sda" d="M270,214 H520 V188 H600"/>
+
+  <!-- ===== DHT22 / AM2302 (3V3 + right GND) ===== -->
+  <rect x="600" y="324" width="230" height="150" rx="12" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="730" y="342" width="80" height="114" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+  <g stroke="#cbd5e1" stroke-width="2">
+    <line x1="742" y1="360" x2="798" y2="360"/><line x1="742" y1="376" x2="798" y2="376"/><line x1="742" y1="392" x2="798" y2="392"/><line x1="742" y1="408" x2="798" y2="408"/><line x1="742" y1="424" x2="798" y2="424"/><line x1="742" y1="440" x2="798" y2="440"/>
+  </g>
+  <text x="715" y="316" text-anchor="middle" class="lbl">DHT22 / AM2302</text>
+  <g font-size="12" fill="#0f172a">
+    <text x="612" y="352">+ VCC (red)</text><text x="612" y="378">DATA (yellow)</text><text x="612" y="430">− GND (black)</text>
+  </g>
+  <path class="w v33" d="M270,474 H440 V348 H600"/>
+  <path class="w dat" d="M270,370 H434 a6,6 0 0 1 12,0 H600"/>
+  <path class="w gnd" d="M270,448 H434 a6,6 0 0 1 12,0 H465 V426 H600"/>
+
+  <!-- dots on the used ESP32 pins -->
+  <circle cx="270" cy="110" r="5" fill="#f43f8e"/><circle cx="270" cy="136" r="5" fill="#f5a524"/><circle cx="270" cy="214" r="5" fill="#3b82f6"/>
+  <circle cx="270" cy="370" r="5" fill="#22a06b"/><circle cx="270" cy="448" r="5" fill="#1f2937"/><circle cx="270" cy="474" r="5" fill="#e5484d"/>
+  <circle cx="70" cy="448" r="5" fill="#64748b"/>
+
+  <!-- ===== legend / notes ===== -->
+  <g transform="translate(30,576)">
+    <rect width="840" height="92" rx="10" fill="#fff" stroke="#e2e8f0"/>
+    <g transform="translate(16,24)" class="note">
+      <line x1="0" y1="-4" x2="22" y2="-4" class="w v33"/><text x="30" y="0">3V3 → DHT22</text>
+      <line x1="118" y1="-4" x2="140" y2="-4" class="w vio"/><text x="148" y="0">GPIO23 → BH1750 VCC</text>
+      <line x1="310" y1="-4" x2="332" y2="-4" class="w gnd"/><text x="340" y="0">GND (right)</text>
+      <line x1="428" y1="-4" x2="450" y2="-4" class="w gnd2"/><text x="458" y="0">GND (left)</text>
+      <line x1="538" y1="-4" x2="560" y2="-4" class="w scl"/><text x="568" y="0">SCL</text>
+      <line x1="608" y1="-4" x2="630" y2="-4" class="w sda"/><text x="638" y="0">SDA</text>
+      <line x1="678" y1="-4" x2="700" y2="-4" class="w dat"/><text x="708" y="0">DHT data</text>
+      <text x="0" y="26">• The firmware sets GPIO23 HIGH (3.3 V) to power the BH1750 and power-cycles it if it stops answering.</text>
+      <text x="0" y="44">• Wired AM2302 has its pull-up built in. Bare 4-pin DHT22: add 10 kΩ between DATA and 3V3, leave pin 3 unconnected.</text>
+      <text x="0" y="62">• Pins are named by GPIO number (D23 = GPIO23); on 38-pin boards the positions differ, the GPIO numbers don't.</text>
+    </g>
+  </g>
+</svg>
