@@ -6,11 +6,16 @@ under the foot.
 
 ![exploded](preview-exploded.png) ![cut-away](preview-section.png)
 
-Assembled: **82 mm foot, 36.8 × 40.8 mm tower, 174 mm tall** (plus the BH1750 dome on top).
+Assembled: **82 mm foot, 36.8 × 46.8 mm tower, 159 mm tall** (plus the BH1750 dome on top).
 
-Modelled for: ESP32 DevKit with USB-C (28.5 mm wide), DHT22 on the small black
-"V182" breakout (3 pins + / out / −), and the round BH1750 "light ball" with the
-white dome and 5-wire plug.
+Sized from caliper measurements of the real modules:
+
+| Module | Measured | Room in the stand |
+| --- | --- | --- |
+| ESP32 DevKit (USB-C) | 28 wide, 51 long (+3 USB-C), 5 thick, 21 with the pins | 29.5 mm slot; 32 mm behind the board for pins, Dupont plugs and wire bends |
+| DHT22 | 16 wide, 43 long with pins, 7 thick | 16.6 × 8.1 mm pocket |
+| BH1750 light ball | 28 mm dome, 17 tall (25 with pins) | 28.6 mm hole in the lid; the dome rests on a funnel narrowing to 22 mm, about 14 mm sticks out |
+
 
 ## Files (`stl/`)
 
@@ -19,13 +24,12 @@ white dome and 5-wire plug.
 | `wals-base.stl`  | as exported (foot flat on the bed) | the cable channel underneath bridges 7 mm, no supports |
 | `wals-tower.stl` | as exported (standing up) | the internal divider bridges 32 mm; vents bridge 20 mm. No supports needed on most printers |
 | `wals-cap.stl`   | as exported (lid flat on the bed) | the BH1750 dome sticks out through the round hole |
-| `wals-fit-gauge.stl` | flat | **print this first** if you can't measure your parts (see below) |
 
 ### Elegoo Centauri Carbon 2 (ElegooSlicer / OrcaSlicer)
 
 * **PLA**, 0.4 mm nozzle, profile *0.20 mm Standard*; textured PEI plate.
 * Walls 3, top/bottom 4, infill 15 % gyroid. **Supports: off.**
-* **Tower:** it is tall and narrow (162 mm on a 37 × 41 mm footprint) and the CC2
+* **Tower:** it is tall and narrow (147 mm on a 37 × 47 mm footprint) and the CC2
   moves fast — add a **5 mm brim** and keep the outer-wall speed at the profile
   default or lower. Put the seam at the *back* so the front stays clean.
 * All three parts fit on the plate together (~5 h at standard speed); or print the
@@ -47,40 +51,17 @@ white dome and 5-wire plug.
    **grille to the front, pins down**. The white sensor rests on the small step in
    the rails; the black breakout and the plugs hang below it, and the wires drop
    through the front hole in the divider.
-5. **BH1750 light ball:** push the dome up through the round hole in the cap from
-   underneath; the red PCB sits in the ring under the lid (a dot of hot glue holds
-   it). Its wires go down the back of the tower, through the rear divider hole.
+5. **BH1750 light ball:** thread its plug and wires down through the round hole
+   in the cap from the top, then drop the dome in. Its rim rests on the funnel
+   under the lid and about 14 mm of dome sticks out (a dot of hot glue holds it).
+   The wires go down the back of the tower, through the rear divider hole.
 6. **Cap:** push the cap in with the **small dot at the front**.
 
-### No caliper? Print the fit gauge first
+### Changing the sizes
 
-`stl/wals-fit-gauge.stl` is a thin plate (146 × 204 × 1.6 mm, about 35 min and
-45 g of PLA on the CC2) with labelled holes and slots. Push each part through and
-note **the smallest opening it goes through**. Because it comes off your own
-printer, it also accounts for how your printer prints holes.
-
-![fit gauge](preview-gauge.png)
-
-| Row | Try this | Note |
-| --- | --- | --- |
-| **A / B** (Ø 21–28) | the BH1750's **white dome**, then its **red round board** | two numbers, e.g. dome 23, board 26 |
-| **C** slots (27–31) | the **USB-C end of the ESP32 board**, edge-on | the smallest slot it slides into |
-| **C** rectangles (13–16) | the **USB-C cable's plug** — the plastic body, not just the metal tip | |
-| **D** first three (14.5–16.5) | the **white DHT22 body**, end first | |
-| **D** last three (11.5–13.5) | the **black breakout board** of the DHT22, end first | |
-| **E** (9.5–12.5) | the whole **DHT22 + board**, sideways (the thickness) | |
-
-Send those numbers back and the STLs get regenerated to fit. They map to these
-parameters in `build.js`:
-
-| Gauge | Parameter(s) | Default |
-| --- | --- | --- |
-| A/B dome | `bhDomeD` | 23 |
-| A/B board | `bhPcbD` | 25 |
-| C slot | `pcbW` (slot length) | 29.5 |
-| C plug | `plugW`, `plugT` | 15 × 9.5 |
-| D body / board | `dhtW`, `dhtPcbW` | 15.1 / 12.2 |
-| E | `dhtT` | 10.8 |
+All sizes are parameters at the top of `build.js` (`innerW`, `innerD`, `pcbW`,
+`pcbH`, `dhtW`, `dhtT`, `bhD`, `bhSeat`…). Edit them, then run
+`npm install && npm run build` in this folder to regenerate the STL files.
 
 Parts are a friction fit (0.25 mm clearance). If your printer prints tight, raise
 `fit` in `build.js`; if loose, a drop of glue on the base boss holds the tower.

@@ -23,8 +23,8 @@ const { generalize } = jscad.modifiers;
 // ---------------------------------------------------------------- parameters
 const P = {
   // tower
-  innerW: 32,          // fits a 28-28.5 mm wide ESP32 DevKit
-  innerD: 36,          // board + room for Dupont plugs behind it
+  innerW: 32,          // 28 mm ESP32 in a 29.5 mm slot; the 28.6 mm dome hole just fits the cap plug
+  innerD: 42,          // board, 16 mm of header pins + Dupont plugs and wire bends behind it
   wall: 2.4,
   corner: 4,
   fit: 0.25,           // clearance per side between mating parts
@@ -39,31 +39,31 @@ const P = {
   plugT: 9.5,          // USB plug overmold opening (Y)
 
   // ESP32 DevKit
-  pcbW: 29.5,          // slot length (board 28-28.5 wide)
+  pcbW: 29.5,          // slot length (board measured 28 wide)
   pcbT: 2.2,           // slot width (board 1.6 thick)
-  pcbH: 52,            // board length, USB end down
-  usbY: 11.5,          // Y of the USB connector centre (on the front face of the board)
+  pcbH: 51,            // board length measured 51 (USB-C sticks out 3 more, into the plug well)
+  usbY: 14.5,          // Y of the USB connector centre (on the front face of the board)
   slotDepth: 3,
 
   // chambers (heights measured from the bottom of the tower)
   divider: 2,
-  dhtChamberH: 76,     // breakout + sensor + room for the BH1750 plug under the cap
+  dhtChamberH: 62,     // DHT22 (pins + plugs below it); the BH1750 plug hangs beside it, in the middle
 
   // DHT22 on a "V182" breakout: white sensor lying on a small black PCB with
   // 3 pins (+ out -) at one end. Stands upright, grille to the front, pins down.
-  dhtW: 15.1,          // sensor body width
-  dhtT: 10.8,          // sensor 7.7 + PCB 1.6 + solder joints
+  dhtW: 16,            // measured width
+  dhtT: 7.5,           // measured 7 mm thick + 0.5
   dhtL: 31,            // sensor body length incl. mounting ear
   dhtPcbW: 12.2,       // breakout PCB width (narrower than the sensor)
-  dhtLedge: 32,        // sensor rests here; PCB + Dupont plugs hang below it
+  dhtLedge: 28,        // sensor rests here; pins + Dupont plugs hang below it
 
   // cap
   capPlug: 6,
   capLid: 3,
-  // BH1750 "light ball": round PCB with a white dome; the dome pokes out of the cap
-  bhPcbD: 25,          // round PCB diameter
-  bhDomeD: 23,         // dome diameter (hole in the lid)
-  bhPcbT: 1.6,
+  // BH1750 "light ball": the board sits inside a white dome, pins underneath
+  bhD: 28,             // dome diameter (measured)
+  bhH: 17,             // dome height; 25 with the pins
+  bhSeat: 22,          // the dome's rim rests on a funnel narrowing to this; pins + plug pass through
 };
 
 const SEG = 48;
@@ -188,96 +188,18 @@ function cap() {
       rbox(plugW - 3.2, plugD - 3.2, P.capPlug + 2, P.corner - P.wall - 1, P.capLid - 1),
     ),
   );
-  // collar that holds the round BH1750 PCB under the lid; the dome pokes out
-  // through the hole. Notch at the back (+Y here, cap is upside down) for the plug.
-  const collarIn = P.bhPcbD + 0.6, collarH = P.bhPcbT + 0.8;
-  c = union(c, subtract(
-    cylinder({ radius: collarIn / 2 + 2, height: collarH + 0.5, center: [0, 0, P.capLid - 0.5 + (collarH + 0.5) / 2], segments: 96 }),
-    cylinder({ radius: collarIn / 2, height: collarH + 2, center: [0, 0, P.capLid + collarH / 2], segments: 96 }),
-    box(-6, 6, 0, collarIn / 2 + 3, P.capLid, P.capLid + collarH + 1),
-  ));
-  c = subtract(c, cylinder({ radius: (P.bhDomeD + 0.8) / 2, height: P.capLid * 3, center: [0, 0, 0], segments: 96 }));
+  // the dome drops into the lid from above; its rim rests on a 45° funnel under
+  // the lid (printable without supports) and the pins and plug pass down through it
+  const hole = P.bhD + 0.6, seat = P.bhSeat, fH = (hole - seat) / 2;
+  c = union(c, cylinder({ radius: hole / 2 + 1.2, height: fH + 0.5, center: [0, 0, P.capLid - 0.5 + (fH + 0.5) / 2], segments: 96 }));
+  c = subtract(c,
+    cylinder({ radius: hole / 2, height: P.capLid + 1, center: [0, 0, (P.capLid - 1) / 2], segments: 96 }),
+    cylinder({ radius: seat / 2, height: 50, center: [0, 0, 0], segments: 96 }),
+    jscad.primitives.cylinderElliptic({ startRadius: [hole / 2, hole / 2], endRadius: [seat / 2, seat / 2], height: fH, center: [0, 0, P.capLid + fH / 2], segments: 96 }),
+  );
   // small dot on the top face marking the FRONT (side with the DHT22)
   c = subtract(c, cylinder({ radius: 1.5, height: 1.2, center: [0, -(outerD / 2 - 4), 0.1], segments: 24 }));
   return c;
-}
-
-// ---------------------------------------------------------------- fit gauge
-// A thin plate of labelled holes and slots (labels are raised, as separate bodies). Push each part through the
-// openings: the smallest one it passes through tells its size (no caliper needed).
-const GAUGE = {
-  T: 1.6, W: 146, H: 204,
-  domePcb: [21, 22, 23, 24, 25, 26, 27, 28],      // round holes, Ø mm
-  espSlot: [27, 28, 29, 30, 31],                   // slot length for the ESP32 board edge (2.2 wide)
-  usb: [[13, 7.5], [14, 8.5], [15, 9.5], [16, 10.5]], // USB-C plug body W x T
-  dhtW: [14.5, 15.5, 16.5, 11.5, 12.5, 13.5],      // DHT22 white body / black board widths (x 8 mm)
-  dhtT: [9.5, 10.5, 11.5, 12.5],                   // DHT22 + board thickness (x 18 mm)
-};
-
-function label(str, x, y, h = 3.6) {
-  const { vectorText } = jscad.text;
-  const segs = vectorText({ height: h, input: str }).filter((sg) => sg.length > 1);
-  let maxX = 0;
-  segs.forEach((sg) => sg.forEach((pt) => (maxX = Math.max(maxX, pt[0]))));
-  // each pen-stroke segment becomes a tiny capsule (convex, always watertight);
-  // the slicer merges the overlapping bodies into raised text
-  const out = [];
-  const z = GAUGE.T - 0.2, r = 0.38;
-  for (const sg of segs) {
-    for (let i = 0; i + 1 < sg.length; i++) {
-      const [a, b] = [sg[i], sg[i + 1]].map((pt) => [x - maxX / 2 + pt[0], y - h / 2 + pt[1]]);
-      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-3) continue;
-      out.push(hull(
-        cylinder({ radius: r, height: 0.7, center: [a[0], a[1], z + 0.35], segments: 8 }),
-        cylinder({ radius: r, height: 0.7, center: [b[0], b[1], z + 0.35], segments: 8 }),
-      ));
-    }
-  }
-  return out;
-}
-
-function gauge() {
-  const G = GAUGE, cuts = [], labels = [];
-  const hole = (d, x, y) => cylinder({ radius: d / 2, height: G.T + 2, center: [x, y, G.T / 2], segments: 96 });
-  const rect = (w, h, x, y) => box(x - w / 2, x + w / 2, y - h / 2, y + h / 2, -1, G.T + 1);
-  const x0 = 14; // left column holds the row letters
-
-  // A + B: dome and round PCB of the BH1750
-  G.domePcb.forEach((d, i) => {
-    const row = Math.floor(i / 4), col = i % 4;
-    const x = x0 + 18 + col * 31, y = G.H - 20 - row * 44;
-    cuts.push(hole(d, x, y)); labels.push(...label(String(d), x, y - 19));
-  });
-  labels.push(...label("A", 6, G.H - 20, 5), ...label("B", 6, G.H - 64, 5));
-
-  // C: ESP32 board-edge slots, and USB plug openings on the right
-  G.espSlot.forEach((l, i) => {
-    const x = x0 + 6 + i * 11, y = G.H - 122;
-    cuts.push(rect(2.2, l, x, y)); labels.push(...label(String(l), x, y - l / 2 - 4.5, 3));
-  });
-  G.usb.forEach(([w, t], i) => {
-    const x = x0 + 66 + i * 18.5, y = G.H - 116;
-    cuts.push(rect(w, t, x, y)); labels.push(...label(String(w), x, y - t / 2 - 5));
-  });
-  labels.push(...label("C", 6, G.H - 122, 5));
-
-  // D: DHT22 widths (first 3 = white body, last 3 = black board)
-  G.dhtW.forEach((w, i) => {
-    const x = x0 + 11 + i * 21.5, y = G.H - 160;
-    cuts.push(rect(w, 8, x, y)); labels.push(...label(String(w), x, y - 9.5, 3.2));
-  });
-  labels.push(...label("D", 6, G.H - 160, 5));
-
-  // E: DHT22 thickness (sensor + board)
-  G.dhtT.forEach((t, i) => {
-    const x = x0 + 16 + i * 31, y = G.H - 186;
-    cuts.push(rect(18, t, x, y)); labels.push(...label(String(t), x, y - t / 2 - 5));
-  });
-  labels.push(...label("E", 6, G.H - 186, 5));
-
-  const plate = translate([G.W / 2, G.H / 2, 0], rbox(G.W, G.H, G.T, 6));
-  // plate and labels are exported as separate watertight bodies
-  return [subtract(plate, ...cuts), ...labels];
 }
 
 // ---------------------------------------------------------------- mesh repair
@@ -360,7 +282,7 @@ function stlBinary({ pts, tris }) {
 
 // ---------------------------------------------------------------- export
 fs.mkdirSync(new URL("./stl/", import.meta.url), { recursive: true });
-const parts = { "wals-base": base(), "wals-tower": tower(), "wals-cap": cap(), "wals-fit-gauge": gauge() };
+const parts = { "wals-base": base(), "wals-tower": tower(), "wals-cap": cap() };
 for (const [name, geom] of Object.entries(parts)) {
   const meshes = (Array.isArray(geom) ? geom : [geom]).map((g) => toMesh(g));
   // every body must be watertight: each edge shared by exactly two triangles
