@@ -45,6 +45,13 @@ if [ -f "$PREFS" ]; then
   sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' "$PREFS"
 fi
 
+# Clear a stale profile lock. Chromium stamps it with the hostname, so after a
+# hostname change (or a hard power-off) it thinks "another computer" owns the
+# profile and refuses to start. Only when no Chromium is using this profile.
+if ! pgrep -f -- "--user-data-dir=$PROFILE" >/dev/null 2>&1; then
+  rm -f "$PROFILE/SingletonLock" "$PROFILE/SingletonCookie" "$PROFILE/SingletonSocket"
+fi
+
 # GPU: off by default (WALS_GPU in /etc/default/wals). Chromium on the Pi's GPU
 # can glitch (flickering panels); the page is light enough to draw on the CPU.
 if [ "${WALS_GPU:-off}" = "on" ]; then
