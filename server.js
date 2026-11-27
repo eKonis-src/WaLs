@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import express from "express";
@@ -43,8 +44,19 @@ function loadConfig() {
 
 const config = loadConfig();
 const PORT = Number(process.env.PORT || config.port || 3000);
-// Localhost only by default: the API controls your lights and has no login.
-const HOST = process.env.HOST || config.host || "127.0.0.1";
+// All interfaces by default, so phones and computers on the home Wi-Fi can open
+// the page. The API has no login: anyone on the network can control the lights.
+// Set host to "127.0.0.1" (config.json or HOST=) to keep it on this machine only.
+const HOST = process.env.HOST || config.host || "0.0.0.0";
+
+const isLoopback = (addr = "") => addr === "::1" || addr.startsWith("127.") || addr.startsWith("::ffff:127.");
+
+function lanUrls() {
+  return Object.values(os.networkInterfaces())
+    .flat()
+    .filter((i) => i && i.family === "IPv4" && !i.internal)
+    .map((i) => `http://${i.address}:${PORT}`);
+}
 
 // ---- web server ---------------------------------------------------------------
 
@@ -166,6 +178,10 @@ const KIOSK_CTL = "/usr/local/sbin/wals-kiosk-ctl";
 
 app.post("/api/kiosk/:action", (req, res) => {
   const action = req.params.action;
+  // only the kiosk screen itself may stop or restart the kiosk, not other devices
+  if (!isLoopback(req.socket.remoteAddress)) {
+    return res.status(403).json({ ok: false, error: "Only available on the kiosk screen itself" });
+  }
   if (action !== "exit" && action !== "restart") return res.status(404).json({ ok: false, error: "unknown action" });
   if (!fs.existsSync(KIOSK_CTL)) {
     return res.status(501).json({ ok: false, error: "Only available on the Pi kiosk (run kiosk/install.sh)" });
@@ -194,6 +210,9 @@ io.on("connection", (socket) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`WaLs listening on http://${HOST}:${PORT}`);
+  if (HOST === "0.0.0.0" || HOST === "::") {
+    for (const url of lanUrls()) console.log(`  on your network: ${url}`);
+  }
   getAndSend("startup");
   setInterval(() => getAndSend("interval"), REFRESH_INTERVAL_MS);
   scheduleMidnight(() => getAndSend("midnight"));

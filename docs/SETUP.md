@@ -149,7 +149,7 @@ light enough for the CPU. If the screen ever feels sluggish, first try
 | `display.minPercent` / `maxPercent` / `luxForMax` | brightness curve |
 | `display.offlineFallbackMinutes` / `offlinePercent` | when the sensor is gone this long, go once to this brightness (default 5 min / `maxPercent`; `-1` = never) |
 | `display.backlight` | backlight device name if you have several (default: first found) |
-| `port` / `host` | server listen address (default `127.0.0.1:3000`, local only) |
+| `port` / `host` | server listen address (default `0.0.0.0:3000`: reachable from other devices on your network at `http://<pi-ip>:3000`; there is no login, so anyone on your Wi-Fi can control the lights. Use `127.0.0.1` to keep it local only) |
 
 After editing on the Pi: `sudo systemctl restart wals wals-kiosk`
 

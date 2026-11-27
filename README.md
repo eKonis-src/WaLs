@@ -31,7 +31,7 @@ On a computer, to try it:
 ```bash
 cp config.example.json config.json   # set your city and latitude / longitude
 npm install
-npm start                            # http://localhost:3000
+npm start                            # http://localhost:3000, or http://<this-ip>:3000 from your phone
 ```
 
 On a Raspberry Pi:
